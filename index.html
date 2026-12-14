@@ -54,7 +54,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 </div>
 
 <style>
-.panel{align-items:center;justify-content:center;background:rgba(0,0,0,.82)}
+.panel{align-items:center;justify-content:center;background:rgba(0,0,0,.82);z-index:8}
 .card{width:min(560px,92vw);max-height:90vh;overflow:auto;padding:30px 34px;background:#0d0c0b;border:1px solid #2d2923}
 .card h2{margin:0 0 18px;font-weight:400;font-size:34px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid #1d1b18}
@@ -127,7 +127,7 @@ select{width:100%;font:inherit;font-size:16px;background:#151412;color:var(--ink
 </div>
 
 <style>
-#doc{align-items:center;justify-content:center;background:rgba(0,0,0,.72)}
+#doc{align-items:center;justify-content:center;background:rgba(0,0,0,.72);z-index:8}
 #paper{width:min(560px,92vw);max-height:86vh;overflow:auto;padding:34px 38px 26px;color:#2a2219;background:#e6dcc3;box-shadow:0 20px 60px #000;transform:rotate(-.6deg)}
 #paper h4{margin:0 0 16px;font:italic 15px "EB Garamond",serif;color:#6b5d47}
 #paper .t{white-space:pre-wrap;font-size:20px;line-height:1.45}
@@ -143,7 +143,7 @@ select{width:100%;font:inherit;font-size:16px;background:#151412;color:var(--ink
 <div id="doc" class="layer"><div id="paper"><h4 id="docTitle"></h4><div class="t" id="docText"></div><div class="close">E ou Échap pour refermer</div></div></div>
 
 <style>
-#pause{align-items:center;justify-content:center;background:rgba(0,0,0,.75)}
+#pause{align-items:center;justify-content:center;background:rgba(0,0,0,.75);z-index:7}
 #pause .card{text-align:left}
 #pause .menu{flex-direction:column;gap:2px;margin:0}
 #pstats{color:var(--dim);font-size:14px;margin-top:16px}

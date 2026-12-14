@@ -129,7 +129,6 @@ for (const [id, k] of bindings) $(id).addEventListener('input', (e) => {
   const v = e.target.type === 'range' ? +e.target.value : e.target.value;
   const qChanged = k === 'q' && v !== S.q;
   S[k] = v; saveSettings(); applySettings();
-  if (qChanged) store.set('chut.reloadToGame', game && ui.state !== 'title' ? '1' : '');
   if (qChanged) { if (game && ui.from === 'pause') saveGame(); location.reload(); }
   if (k === 'gamma') syncForm();
 });
@@ -360,7 +359,7 @@ function updateVisuals(dt, t) {
   const L = W.lecteur;
   if (ui.state === 'dying') { L.group.position.x = deathPose.x; L.group.position.z = deathPose.z; }
   else { L.group.position.x = ai.x; L.group.position.z = ai.z; L.group.rotation.y = ai.yaw; }
-  const agit = ai.state === 'chase' || ai.state === 'finale' ? 1 : ai.state === 'investigate' ? 0.5 : ai.state === 'search' ? 0.35 : 0.1;
+  const agit = ui.forceAgit != null ? ui.forceAgit : ai.state === 'chase' || ai.state === 'finale' ? 1 : ai.state === 'investigate' ? 0.5 : ai.state === 'search' ? 0.35 : 0.1;
   L.update(t, agit);
   // post-process
   ui.fear += ((danger + (ai.state === 'chase' ? 0.3 : 0)) * (S.fx === '1' ? 1 : 0.4) - ui.fear) * Math.min(1, dt * 2);
