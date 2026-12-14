@@ -15,3 +15,15 @@
 
 ## Prochaine étape
 - Rendu Three.js, audio, UI, puis vertical slice salle de lecture + hall.
+
+## Jalon 3 : rendu, audio, interface
+- world.js, textures.js, audio.js, main.js, index.html. Vertical slice (salle de lecture et hall) validée sur captures, puis magasins, Réserve et Lecteur.
+- 3 passes de revue visuelle. Corrections : exposition, halo de lampe, puits de lune, poussière, silhouette du Lecteur (2 refontes), ordre d'empilement de l'UI, cadrage du titre.
+
+## Jalon 4 : QA
+- Bot dans le vrai jeu (Chrome) : fins A et B atteintes, 0 erreur JS après correction d'un NaN dans la géométrie du Lecteur.
+- Audio : la bande-son hors ligne écrêtait légèrement (crête 1,008) → compresseur durci en limiteur.
+
+## Jalon 5 : livraison
+- Bande-annonce de 44 s (images du jeu, audio du moteur, cartons en EB Garamond).
+- Publication de l'artifact jouable, documentation complète.
