@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHUT</title>
+<meta name="claude:search" content="CHUT est un jeu d'horreur à la première personne, en 3D, qui se joue dans le navigateur. On y incarne une archiviste enfermée la nuit dans une bibliothèque, traquée par une créature aveugle qui chasse au son. Rayonnages sombres, lampe torche, énigme de classification Dewey et deux fins. Survival horror d'infiltration, dans l'esprit des jeux de cache-cache horrifiques.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Caveat:wght@500&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#e9e0cc;--dim:#8d8474;--acc:#c9a35a;--red:#b3261e;--bg:#030304;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.5 "EB Garamond",Georgia,serif;overflow:hidden;user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.layer{position:fixed;inset:0;display:none}
+.layer.on{display:flex}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<style>
+#load{align-items:center;justify-content:center;flex-direction:column;background:#000;gap:14px}
+#load p{margin:0;color:var(--dim);font-style:italic}
+#loadbar{width:min(320px,70vw);height:2px;background:#222}#loadbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+</style>
+<div id="load" class="layer on"><p id="loadmsg">Reliure des volumes…</p><div id="loadbar"><i></i></div></div>
+
+<style>
+#title{flex-direction:column;justify-content:flex-end;padding:0 clamp(24px,7vw,110px) clamp(40px,9vh,110px);background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.35) 55%,rgba(0,0,0,0))}
+#title h1{font-size:clamp(84px,15vw,190px);line-height:.85;margin:0;font-weight:400;letter-spacing:-.02em;color:#efe6d2}
+#title h1 span{color:var(--red)}
+#title .sub{margin:14px 0 34px;color:var(--dim);font-style:italic;font-size:19px}
+.menu{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.menu button{font-size:24px;padding:6px 0;min-height:44px;color:#cfc5b0;transition:color .2s,transform .2s}
+.menu button:hover,.menu button:focus-visible{color:#fff;transform:translateX(6px)}
+.menu button[disabled]{opacity:.3;pointer-events:none}
+#title .warn{margin-top:30px;color:#6f675a;font-size:14px;max-width:460px}
+</style>
+<div id="title" class="layer">
+  <h1>Chut<span>.</span></h1>
+  <p class="sub">Bibliothèque municipale Delorme · 23 h 47 · Il ne voit rien. Il entend tout.</p>
+  <div class="menu">
+    <button id="bNew">Nouvelle partie</button>
+    <button id="bCont">Continuer</button>
+    <button id="bOpt">Options</button>
+    <button id="bCred">Crédits</button>
+  </div>
+  <p class="warn">Jeu d'horreur, 15 à 25 minutes. Se joue au casque, clavier et souris ou manette. Contient des scènes de poursuite et des sursauts sonores.</p>
+</div>
+
+<style>
+.panel{align-items:center;justify-content:center;background:rgba(0,0,0,.82)}
+.card{width:min(560px,92vw);max-height:90vh;overflow:auto;padding:30px 34px;background:#0d0c0b;border:1px solid #2d2923}
+.card h2{margin:0 0 18px;font-weight:400;font-size:34px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid #1d1b18}
+.row label{color:#cfc5b0}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+select{width:100%;font:inherit;font-size:16px;background:#151412;color:var(--ink);border:1px solid #333;padding:8px}
+.card .menu{margin-top:18px;flex-direction:row;gap:26px}
+.small{color:var(--dim);font-size:14px}
+#calibImg{display:flex;gap:22px;justify-content:center;margin:20px 0}
+#calibImg div{width:90px;height:90px;display:grid;place-items:center;font-size:56px}
+</style>
+<div id="calib" class="layer panel"><div class="card">
+  <h2>Luminosité</h2>
+  <p>Réglez le curseur jusqu'à ce que le symbole de gauche soit <em>à peine</em> visible et celui de droite bien visible.</p>
+  <div id="calibImg"><div id="cA">☾</div><div id="cB">☾</div></div>
+  <div class="row"><label for="oGamma">Luminosité</label><input id="oGamma" type="range" min="0.6" max="1.4" step="0.01"></div>
+  <div class="menu"><button id="bCalibOk">Valider</button></div>
+</div></div>
+
+<div id="options" class="layer panel"><div class="card">
+  <h2>Options</h2>
+  <div class="row"><label for="oMaster">Volume général</label><input id="oMaster" type="range" min="0" max="1" step="0.01"></div>
+  <div class="row"><label for="oMusic">Musique et ambiance</label><input id="oMusic" type="range" min="0" max="1" step="0.01"></div>
+  <div class="row"><label for="oSfx">Effets</label><input id="oSfx" type="range" min="0" max="1" step="0.01"></div>
+  <div class="row"><label for="oSens">Sensibilité de la souris</label><input id="oSens" type="range" min="0.3" max="3" step="0.05"></div>
+  <div class="row"><label for="oFov">Champ de vision</label><input id="oFov" type="range" min="60" max="100" step="1"></div>
+  <div class="row"><label for="oGamma2">Luminosité</label><input id="oGamma2" type="range" min="0.6" max="1.4" step="0.01"></div>
+  <div class="row"><label for="oInv">Axe vertical</label><select id="oInv"><option value="0">Normal</option><option value="1">Inversé</option></select></div>
+  <div class="row"><label for="oKeys">Clavier affiché</label><select id="oKeys"><option value="azerty">AZERTY (ZQSD)</option><option value="qwerty">QWERTY (WASD)</option></select></div>
+  <div class="row"><label for="oSubs">Sous-titres des sons</label><select id="oSubs"><option value="1">Activés</option><option value="0">Désactivés</option></select></div>
+  <div class="row"><label for="oFx">Effets d'image (grain, tremblements)</label><select id="oFx"><option value="1">Normaux</option><option value="0">Réduits</option></select></div>
+  <div class="row"><label for="oQ">Qualité graphique</label><select id="oQ"><option value="high">Haute (ombres)</option><option value="low">Basse</option></select></div>
+  <p class="small">Les touches suivent la position physique : ZQSD sur AZERTY, WASD sur QWERTY. Changer la qualité recharge le niveau au dernier checkpoint.</p>
+  <div class="menu"><button id="bOptBack">Retour</button></div>
+</div></div>
+
+<div id="credits" class="layer panel"><div class="card">
+  <h2>Crédits</h2>
+  <p><strong>Chut.</strong> Conception, scénario, programmation, rendu, son et tests : Claude (Anthropic), en une seule session autonome.</p>
+  <p>Moteur : three.js r169 (licence MIT). Polices : EB Garamond, Caveat, Special Elite (Google Fonts, licence SIL OFL).</p>
+  <p>Toutes les textures, la géométrie, la créature, la musique et les bruitages sont générés par le code, à l'exécution. Aucun asset externe.</p>
+  <p class="small">Classification décimale de Dewey : marque d'OCLC, citée à titre d'élément de décor.</p>
+  <div class="menu"><button id="bCredBack">Retour</button></div>
+</div></div>
+
+<style>
+#hud{pointer-events:none;flex-direction:column}
+#cross{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(240,230,210,.55);transition:transform .15s,background .15s}
+#cross.hot{transform:scale(2.2);background:rgba(255,235,190,.95)}
+#prompt{position:fixed;left:50%;top:calc(50% + 34px);transform:translateX(-50%);font-size:18px;color:#efe6d2;text-shadow:0 0 6px #000,0 0 2px #000;white-space:nowrap;opacity:0;transition:opacity .2s}
+#prompt b{display:inline-block;min-width:26px;padding:0 6px;margin-right:8px;border:1px solid #9c917c;border-radius:3px;font-family:Arial,sans-serif;font-size:13px;line-height:22px;text-align:center}
+#obj{position:fixed;left:28px;top:24px;max-width:min(440px,70vw);font-style:italic;color:#d8cfbb;text-shadow:0 0 6px #000;transition:opacity 1s}
+#obj small{display:block;font-style:normal;font-size:12px;letter-spacing:.06em;color:#8d8474}
+#subs{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);width:min(760px,90vw);text-align:center;font-size:21px;color:#f3ead6;text-shadow:0 0 8px #000,0 0 3px #000}
+#subs p{margin:4px 0;transition:opacity .6s}
+#subs .cap{font-size:17px;color:#b8ae99;font-style:italic}
+#tuto{position:fixed;right:28px;top:24px;text-align:right;font-size:15px;color:#a99f8a;text-shadow:0 0 6px #000;max-width:360px;transition:opacity 1s}
+#noise{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:120px;height:26px;opacity:.75}
+#inv{position:fixed;left:28px;bottom:28px;font-size:16px;color:#cfc5b0;text-shadow:0 0 6px #000;opacity:0;transition:opacity .3s}
+#inv.on{opacity:1}
+#inv h3{margin:0 0 4px;font-weight:400;font-size:13px;color:#8d8474;letter-spacing:.06em}
+#zone{position:fixed;left:50%;top:18%;transform:translateX(-50%);font-size:34px;letter-spacing:.04em;color:#e9e0cc;text-shadow:0 0 10px #000;opacity:0;transition:opacity 1.5s;white-space:nowrap}
+</style>
+<div id="hud" class="layer">
+  <div id="cross"></div><div id="prompt"></div>
+  <div id="obj"></div><div id="tuto"></div><div id="zone"></div>
+  <div id="subs"></div>
+  <canvas id="noise" width="240" height="52"></canvas>
+  <div id="inv"><h3>INVENTAIRE</h3><div id="invList"></div></div>
+</div>
+
+<style>
+#doc{align-items:center;justify-content:center;background:rgba(0,0,0,.72)}
+#paper{width:min(560px,92vw);max-height:86vh;overflow:auto;padding:34px 38px 26px;color:#2a2219;background:#e6dcc3;box-shadow:0 20px 60px #000;transform:rotate(-.6deg)}
+#paper h4{margin:0 0 16px;font:italic 15px "EB Garamond",serif;color:#6b5d47}
+#paper .t{white-space:pre-wrap;font-size:20px;line-height:1.45}
+#paper.note .t,#paper.postit .t{font-family:Caveat,cursive;font-size:27px;line-height:1.25;color:#1f2340}
+#paper.postit{background:#efdc6a;width:min(380px,90vw)}
+#paper.typed .t{font-family:"Special Elite",monospace;font-size:16px}
+#paper.register .t{font-style:italic;color:#3b2a1a}
+#paper.poster .t{font-size:17px}
+#paper.card{background:#f1ead8;border-top:22px solid #c9b994}
+#paper.card .t{font-family:"Special Elite",monospace;font-size:17px}
+#paper .close{margin-top:20px;font-size:14px;color:#6b5d47}
+</style>
+<div id="doc" class="layer"><div id="paper"><h4 id="docTitle"></h4><div class="t" id="docText"></div><div class="close">E ou Échap pour refermer</div></div></div>
+
+<style>
+#pause{align-items:center;justify-content:center;background:rgba(0,0,0,.75)}
+#pause .card{text-align:left}
+#pause .menu{flex-direction:column;gap:2px;margin:0}
+#pstats{color:var(--dim);font-size:14px;margin-top:16px}
+</style>
+<div id="pause" class="layer"><div class="card">
+  <h2>Pause</h2>
+  <div class="menu">
+    <button id="bResume">Reprendre</button>
+    <button id="bPOpt">Options</button>
+    <button id="bRetry">Recommencer au dernier checkpoint</button>
+    <button id="bQuit">Menu principal</button>
+  </div>
+  <div id="pstats"></div>
+</div></div>
+
+<style>
+#fade{display:block;pointer-events:none;background:#000;opacity:1;transition:opacity .8s;z-index:5}
+#death{align-items:center;justify-content:center;z-index:6;pointer-events:none}
+#death p{font-size:clamp(48px,9vw,110px);margin:0;color:#c9bfa8;font-style:italic;opacity:0;transition:opacity 1.2s}
+#ending{flex-direction:column;justify-content:center;padding:0 clamp(24px,10vw,160px);background:#000;z-index:7}
+#ending h2{font-size:clamp(46px,8vw,96px);font-weight:400;margin:0}
+#ending .n{color:var(--acc);letter-spacing:.08em;font-size:14px;margin:0 0 10px}
+#ending .t{white-space:pre-wrap;font-size:21px;max-width:640px;color:#d8cfbb}
+#ending .h{color:var(--dim);font-style:italic;margin-top:18px}
+#ending .menu{flex-direction:row;gap:30px;margin-top:30px}
+#ending .stats{color:#6f675a;font-size:14px;margin-top:18px}
+#nogl{align-items:center;justify-content:center;text-align:center;padding:30px;background:#000;z-index:9}
+#lockhint{position:fixed;left:50%;top:60%;transform:translateX(-50%);color:#cfc5b0;font-size:16px;text-shadow:0 0 6px #000;display:none;z-index:4}
+</style>
+<div id="fade" class="layer"></div>
+<div id="death" class="layer"><p>Emprunté.</p></div>
+<div id="ending" class="layer">
+  <p class="n" id="endN"></p><h2 id="endTitle"></h2><div class="t" id="endText"></div><div class="h" id="endHint"></div>
+  <div class="stats" id="endStats"></div>
+  <div class="menu"><button id="bEndMenu">Menu principal</button><button id="bEndCred">Crédits</button></div>
+</div>
+<div id="nogl" class="layer"><p>Ce jeu nécessite WebGL, un clavier et une souris (ou une manette).<br>Ouvrez-le sur un ordinateur avec un navigateur récent.</p></div>
+<div id="lockhint">Cliquez pour reprendre le contrôle de la vue</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
